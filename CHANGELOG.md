@@ -8,7 +8,7 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 * MINOR version when you add functionality in a backwards compatible manner, and
 * PATCH version when you make backwards compatible bug fixes.
 
-## Unreleased
+## v0.8.0
 
 - feat: select the Kafka cluster with `CLUSTER=nuke-prod|nuke-dev|sun` in the `cmd/` Makefiles, replacing the retired quant brokers and `kubectlquant`. There is no default: targets that talk to Kafka refuse without it
 - fix: `make verify-backups` checks the cluster's live topics instead of every directory in the store, fails topics with no backup or one older than `MAX_AGE_HOURS` (25), and exits non-zero on any failure
