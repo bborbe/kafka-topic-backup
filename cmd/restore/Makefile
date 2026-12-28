@@ -13,6 +13,7 @@ run: restore
 
 .PHONY: restore
 restore:
+	$(require_cluster)
 	@go run -mod=mod main.go \
 	-kafka-brokers="${KAFKA_BROKERS}" \
 	-source-topic="${SOURCE_TOPIC}" \

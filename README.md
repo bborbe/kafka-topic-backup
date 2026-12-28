@@ -22,30 +22,32 @@ Backs up Kafka topics to local filesystem with per-partition granularity.
 cd cmd/backup
 
 # Backup all topics (auto-discovers via kubectl)
-make backup
+make backup CLUSTER=nuke-dev
 
 # Backup specific topics
-make backup TOPICS=topic-a,topic-b
+make backup CLUSTER=nuke-dev TOPICS=topic-a,topic-b
 
 # Backup single topic
-make backup-topic TOPIC=my-topic
+make backup-topic CLUSTER=nuke-dev TOPIC=my-topic
 
 # Custom workers/datadir
-make backup WORKERS=20 DATADIR=/mnt/backup
+make backup CLUSTER=nuke-dev WORKERS=20 DATADIR=/mnt/backup
 
 # List available topics
-make list-topics
+make list-topics CLUSTER=nuke-dev
 
 # Verify backup status
-make verify-backups
+make verify-backups CLUSTER=nuke-dev
 ```
 
 #### Makefile Variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
+| `CLUSTER` | - (required) | `nuke-prod`, `nuke-dev` or `sun`; selects brokers, kubectl wrapper and namespace |
+| `MAX_AGE_HOURS` | `25` | `verify-backups` fails a topic whose last backup is older |
 | `TOPICS` | Auto-discovered | Comma-separated topics (from Strimzi CRD) |
-| `DATADIR` | `/Volumes/Backup` | Backup directory |
+| `DATADIR` | `/Volumes/kafka-topic-backup` | Backup directory |
 | `WORKERS` | `10` | Parallel backup workers |
 
 #### Direct execution
@@ -81,10 +83,10 @@ Backups are incremental by default:
 
 ```bash
 # Resume existing backup (same datadir)
-make backup DATADIR=/backup/current
+make backup CLUSTER=nuke-dev DATADIR=/backup/current
 
 # Start fresh backup (new datadir)
-make backup DATADIR=/backup/2025-01-15
+make backup CLUSTER=nuke-dev DATADIR=/backup/2025-01-15
 ```
 
 #### Skip Corrupt Records
@@ -104,10 +106,10 @@ Restores topic messages from backup to a target topic.
 cd cmd/restore
 
 # Restore with default topic mapping
-make run
+make run CLUSTER=nuke-dev
 
 # Restore specific topic
-make restore SOURCE_TOPIC=my-topic TARGET_TOPIC=my-topic-restored
+make restore CLUSTER=nuke-dev SOURCE_TOPIC=my-topic TARGET_TOPIC=my-topic-restored
 ```
 
 #### Direct execution
@@ -131,16 +133,16 @@ Scans Kafka topics for CRC corruption errors and reports exact corrupt offset ra
 cd cmd/scanner
 
 # Scan specific topic
-make scan TOPIC=my-topic
+make scan CLUSTER=nuke-dev TOPIC=my-topic
 
 # Scan specific partition
-make scan TOPIC=my-topic PARTITION=1
+make scan CLUSTER=nuke-dev TOPIC=my-topic PARTITION=1
 
 # Resume from known corrupt offset (skip good messages)
-make scan TOPIC=my-topic START_OFFSET=7910000
+make scan CLUSTER=nuke-dev TOPIC=my-topic START_OFFSET=7910000
 
 # Scan all partitions
-make scan TOPIC=my-topic PARTITION=-1
+make scan CLUSTER=nuke-dev TOPIC=my-topic PARTITION=-1
 ```
 
 #### Direct execution

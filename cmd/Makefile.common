@@ -6,21 +6,42 @@
 # runnable straight from this repo.
 #
 # Override any value on the command line, e.g.
-#   make backup DATADIR=/Volumes/other WORKERS=4
+#   make backup CLUSTER=nuke-dev DATADIR=/Volumes/other WORKERS=4
 
-# Kafka is reached over the shared cluster's EXTERNAL nodeport listener, which is
-# routable from a laptop on the LAN. All three broker nodes are listed for
-# bootstrap redundancy. The monorepo's local.env pointed at 192.168.178.38 -- a
-# master, not a broker -- which worked only because the listener uses
-# externalTrafficPolicy=Cluster. These are the actual brokers.
-KAFKA_BROKERS ?= 192.168.178.41:32159,192.168.178.42:32159,192.168.178.43:32159
+# Which Kafka to talk to: nuke-prod, nuke-dev or sun. There is deliberately no
+# default -- restore writes, and a wrong guess would hit the wrong stage.
+CLUSTER ?=
+
+# Each cluster exposes an `external` NodePort listener that admits only the operator
+# workstation. It uses externalTrafficPolicy=Local, so only the node running the
+# broker answers. The nuke brokers are pinned to their master; sun's is not pinned,
+# so both sun nodes are listed.
+KAFKA_BROKERS_nuke-prod := 192.168.178.37:32159
+KAFKA_BROKERS_nuke-dev  := 192.168.178.30:32159
+KAFKA_BROKERS_sun       := 192.168.30.11:32159,192.168.30.10:32159
+
+KUBECTL_KAFKA_nuke-prod := kubectlnukeprod
+KUBECTL_KAFKA_nuke-dev  := kubectlnukedev
+KUBECTL_KAFKA_sun       := kubectlsun
+
+KAFKA_NAMESPACE_nuke-prod := strimzi
+KAFKA_NAMESPACE_nuke-dev  := strimzi
+KAFKA_NAMESPACE_sun       := kafka
+
+KAFKA_BROKERS   ?= $(KAFKA_BROKERS_$(CLUSTER))
+KUBECTL_KAFKA   ?= $(KUBECTL_KAFKA_$(CLUSTER))
+KAFKA_NAMESPACE ?= $(KAFKA_NAMESPACE_$(CLUSTER))
+
+# First line of every recipe that talks to Kafka. A macro rather than a target, so
+# including this file does not change any Makefile's default goal.
+require_cluster = $(if $(KAFKA_BROKERS),,$(error set CLUSTER to nuke-prod, nuke-dev or sun (got "$(CLUSTER)")))
 
 # Backup store. Previously only cmd/backup defined this; cmd/cleaner and
 # cmd/restore referenced ${DATADIR} with nothing setting it, so they ran with
 # -datadir="". Defining it here fixes both.
+#
+# All clusters share this one store because their topic names do not overlap: prod is
+# master-*, dev is develop-*, and sun uses neither prefix. The nuke clusters were migrated from
+# the retired quant cluster with their offsets intact, so their topics resume from
+# the quant-era backups in place.
 DATADIR ?= /Volumes/kafka-topic-backup
-
-# kubectlquant is a zsh function (~/.zsh/k8s.zsh), so targets that enumerate
-# KafkaTopics only work from an interactive zsh. Kafka still lives on the quant
-# cluster; revisit if it moves.
-KUBECTL_KAFKA ?= kubectlquant
