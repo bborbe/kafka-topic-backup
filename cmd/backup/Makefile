@@ -68,6 +68,7 @@ count-topics:
 # completed_at has fractional seconds, which fromdateiso8601 rejects, hence [0:19].
 .PHONY: verify-backups
 verify-backups: require-jq require-topics
+	@[ -d "${DATADIR}" ] || { echo 'ERROR: ${DATADIR} does not exist -- is the backup volume mounted?' >&2; exit 1; }
 	@echo "Verifying ${CLUSTER} backups in ${DATADIR}..."
 	@total=0; complete=0; failed=0; \
 	for topic in $$(echo "$(TOPICS)" | tr ',' ' '); do \
