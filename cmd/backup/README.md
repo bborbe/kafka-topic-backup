@@ -6,16 +6,16 @@ Backup Kafka topics to AVRO files.
 
 ```bash
 # Backup all topics
-make backup
+make backup CLUSTER=nuke-dev
 
 # Backup single topic
-make backup-topic TOPIC=my-topic
+make backup-topic CLUSTER=nuke-dev TOPIC=my-topic
 
 # Custom workers/datadir
-make backup WORKERS=20 DATADIR=/mnt/backup
+make backup CLUSTER=nuke-dev WORKERS=20 DATADIR=/mnt/backup
 
 # Verify backups
-make verify-backups
+make verify-backups CLUSTER=nuke-dev
 ```
 
 ## CLI Usage
@@ -57,13 +57,13 @@ go run main.go \
 
 ```bash
 # List topics
-make list-topics
+make list-topics CLUSTER=nuke-dev
 
 # Count topics
-make count-topics
+make count-topics CLUSTER=nuke-dev
 
 # Verify backup status
-make verify-backups
+make verify-backups CLUSTER=nuke-dev
 ```
 
 ## Incremental Backup
